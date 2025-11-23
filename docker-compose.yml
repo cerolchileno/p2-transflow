@@ -1,0 +1,53 @@
+version: '3.8'
+services:
+  app:
+    build: ./src
+    container_name: transflow_app
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+      - redis
+      - rabbitmq
+
+  worker:
+    build: ./src
+    container_name: transflow_worker
+    env_file:
+      - .env
+    depends_on:
+      - app
+      - mongo
+      - redis
+      - rabbitmq
+    command: ["python", "consumer.py"]
+
+  mongo:
+    image: mongo:6.0
+    container_name: transflow_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7.0
+    container_name: transflow_redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--save", "60", "1"]
+
+  rabbitmq:
+    image: rabbitmq:3.11-management
+    container_name: transflow_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBIT_USER}"
+      RABBITMQ_DEFAULT_PASS: "${RABBIT_PASS}"
+
+volumes:
+  mongo-data:

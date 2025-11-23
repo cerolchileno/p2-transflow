@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+motor
+redis>=4.5.0
+faststream[rabbit]
+pydantic
+python-dotenv
+httpx
+pytest
+pytest-asyncio
